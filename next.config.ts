@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  images: {
+    // Foto placeholder di section About.
+    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

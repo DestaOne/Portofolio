@@ -1,26 +1,202 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --background: #07060f;
+  --foreground: #e6f6ff;
+  --surface: #0f0d1d;
+  --accent: #ff2a8a;
+  --accent-2: #00e5ff;
+  --on-accent: #07060f;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-chakra);
+  --font-mono: var(--font-share-tech);
+  --font-display: var(--font-orbitron);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-chakra), sans-serif;
+}
+
+/* --wheel: jari-jari wheel. --gutter: ruang kosong di sisi kiri. --right: ruang di sisi kanan.
+   Di ponsel wheel ada di atas, jadi kiri dan kanan sama. */
+:root {
+  --wheel: 115px;
+  --gutter: 1.25rem;
+  --right: 1.25rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --wheel: min(32vh, 22vw);
+    --gutter: 7vw;
+    --right: var(--wheel);
+  }
+}
+
+/* Warna neon: magenta (utama) dan cyan (kedua). */
+@theme inline {
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-surface: var(--surface);
+  --color-on-accent: var(--on-accent);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Garis scan tipis di seluruh layar. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--foreground) 4%, transparent) 3px 4px);
+}
+
+/* Sudut terpotong. */
+@utility cut {
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+
+@utility neon-text {
+  text-shadow: 0 0 18px color-mix(in srgb, var(--accent-2) 45%, transparent);
+}
+
+/* Lantai grid perspektif yang bergerak mendekat. */
+.grid-floor {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 42%;
+  overflow: hidden;
+  perspective: 320px;
+  mask-image: linear-gradient(to bottom, transparent, black 60%);
+}
+.grid-floor::before {
+  content: "";
+  position: absolute;
+  inset: -50% -50% 0;
+  will-change: transform;
+  transform: rotateX(62deg);
+  transform-origin: bottom;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--accent-2) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--accent) 55%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  animation: grid-run 1.6s linear infinite;
+}
+@keyframes grid-run {
+  to { transform: rotateX(62deg) translateY(48px); }
+}
+
+/* Glitch: dua salinan teks (dari data-text) bergeser sekilas. */
+.glitch {
+  position: relative;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text) / "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.glitch::before {
+  color: var(--accent);
+  animation: glitch 4s steps(1) infinite;
+}
+.glitch::after {
+  color: var(--accent-2);
+  animation: glitch 4s steps(1) infinite reverse;
+}
+@keyframes glitch {
+  0%, 100% { opacity: 0; }
+  90% { opacity: 0.9; transform: translate(-4px, 1px); clip-path: inset(10% 0 60% 0); }
+  93% { opacity: 0.9; transform: translate(4px, -1px); clip-path: inset(55% 0 15% 0); }
+  96% { opacity: 0.9; transform: translate(-2px, 0); clip-path: inset(35% 0 40% 0); }
+  98% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid-floor::before,
+  .glitch::before,
+  .glitch::after {
+    animation: none;
+  }
+}
+
+/* Layar login menutup seperti monitor CRT dimatikan. */
+.boot-leave {
+  pointer-events: none;
+  animation: boot-leave 0.55s ease-in forwards;
+}
+@keyframes boot-leave {
+  40% { clip-path: inset(49.6% 0 49.6% 0); filter: brightness(3); }
+  100% { clip-path: inset(50% 50% 50% 50%); filter: brightness(3); }
+}
+.boot {
+  clip-path: inset(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-leave {
+    animation: none;
+    visibility: hidden;
+  }
+}
+.boot .glitch::before,
+.boot .glitch::after {
+  animation-duration: 0.7s;
+}
+
+/* Browser tidak menggambar (dan tidak menjalankan animasi) latar yang di luar layar. */
+.offscreen-skip {
+  content-visibility: auto;
+}
+
+/* Latar mobil berjalan di section Experience.
+   Yang bergerak hanya memakai transform agar tidak digambar ulang tiap frame. */
+.scroll-left {
+  will-change: transform;
+  animation: scroll-left linear infinite;
+}
+@keyframes scroll-left {
+  to { transform: translateX(-50%); }
+}
+.road-lines {
+  will-change: transform;
+  background: repeating-linear-gradient(to right, var(--accent) 0 48px, transparent 48px 96px);
+  animation: road 0.45s linear infinite;
+}
+@keyframes road {
+  to { transform: translateX(-96px); }
+}
+.car {
+  animation: car-bob 0.5s ease-in-out infinite alternate;
+}
+@keyframes car-bob {
+  to { translate: 0 -2px; }
+}
+.car-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: car-wheel 0.5s linear infinite;
+}
+@keyframes car-wheel {
+  to { rotate: 360deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-left,
+  .road-lines,
+  .car,
+  .car-wheel {
+    animation: none;
+  }
 }
