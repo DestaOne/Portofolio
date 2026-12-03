@@ -200,3 +200,19 @@ body::after {
     animation: none;
   }
 }
+
+/* Wheel di ponsel: tulisan menu melengkung mengikuti lingkaran. */
+@media (max-width: 767px) {
+  .arc-letter {
+    display: inline-block;
+    transition: transform 0.5s ease;
+  }
+  .arc-curved .arc-letter {
+    transform: translateY(var(--lift)) rotate(var(--tilt));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arc-letter {
+    transition: none;
+  }
+}

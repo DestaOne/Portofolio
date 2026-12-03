@@ -5,8 +5,27 @@ import { sections } from "./sections";
 
 // Sudut antar menu (derajat). Di ponsel wheel lebih kecil, jadi jaraknya direnggangkan.
 const STEP_WIDE = 38;
-const STEP_MOBILE = 68;
+const STEP_MOBILE = 65;
 const MOBILE = "(max-width: 767px)";
+
+// Posisi tiap huruf saat tulisan dilengkungkan mengikuti wheel (hanya dipakai di ponsel).
+const ARC_RADIUS = 95; // jarak tulisan dari pusat wheel (px)
+const LETTER = 8.4; // perkiraan lebar satu huruf (px)
+
+function ArcText({ text }: { text: string }) {
+  return [...text].map((letter, i) => {
+    const angle = ((i - (text.length - 1) / 2) * LETTER) / ARC_RADIUS;
+    const style = {
+      "--lift": `${(-ARC_RADIUS * (1 - Math.cos(angle))).toFixed(2)}px`,
+      "--tilt": `${(-angle).toFixed(4)}rad`,
+    } as React.CSSProperties;
+    return (
+      <span key={i} aria-hidden="true" className="arc-letter" style={style}>
+        {letter}
+      </span>
+    );
+  });
+}
 
 function watchMobile(onChange: () => void) {
   const query = window.matchMedia(MOBILE);
@@ -167,18 +186,20 @@ export default function WheelNav() {
               <a
                 href={`#${id}`}
                 draggable={false}
+                aria-label={label}
                 aria-current={i === active ? "location" : undefined}
                 onClick={() => {
                   target.current = i === active ? null : i;
                   setActive(i);
                 }}
-                className={`absolute left-[calc(var(--wheel)*-1+20px)] top-0 -translate-y-1/2 touch-none max-md:-translate-x-1/2 max-md:rotate-90 whitespace-nowrap font-display uppercase tracking-wider transition-all duration-500 hover:text-accent-2 hover:opacity-100 focus-visible:opacity-100 md:left-[calc(var(--wheel)*-1+24px)] ${
+                // Lurus hanya saat diam di section itu; selain itu melengkung.
+                className={`${i !== shown || dragRotation !== null ? "arc-curved " : ""}absolute left-[calc(var(--wheel)*-1+20px)] top-0 -translate-y-1/2 touch-none max-md:-translate-x-1/2 max-md:rotate-90 whitespace-nowrap font-display uppercase tracking-wider transition-all duration-500 hover:text-accent-2 hover:opacity-100 focus-visible:opacity-100 md:left-[calc(var(--wheel)*-1+24px)] ${
                   i === shown
                     ? "neon-text text-sm font-bold opacity-100 md:text-base"
                     : `text-[10px] md:text-xs ${distance === 1 ? "opacity-50" : "opacity-20 max-md:pointer-events-none max-md:opacity-0"}`
                 }`}
               >
-                {label}
+                <ArcText text={label} />
               </a>
             </li>
           );
